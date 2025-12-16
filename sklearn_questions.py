@@ -19,6 +19,20 @@ class KNearestNeighbors(ClassifierMixin, BaseEstimator):
         self.n_neighbors = n_neighbors
 
     def fit(self, X, y):
+        """Fitting function.
+
+        Parameters
+        ----------
+        X : ndarray, shape (n_samples, n_features)
+            Data to train the model.
+        y : ndarray, shape (n_samples,)
+            Labels associated with the training data.
+
+        Returns
+        -------
+        self : instance of KNearestNeighbors
+            The current instance of the classifier
+        """
         X, y = validate_data(self, X, y, reset=True)
 
         y_type = type_of_target(y)
@@ -39,6 +53,18 @@ class KNearestNeighbors(ClassifierMixin, BaseEstimator):
         return self
 
     def predict(self, X):
+        """Predict function.
+
+        Parameters
+        ----------
+        X : ndarray, shape (n_test_samples, n_features)
+            Data to predict on.
+
+        Returns
+        -------
+        y : ndarray, shape (n_test_samples,)
+            Predicted class labels for each test data sample.
+        """
         check_is_fitted(self)
         X = validate_data(self, X, reset=False)
 
@@ -54,13 +80,42 @@ class KNearestNeighbors(ClassifierMixin, BaseEstimator):
         return np.asarray(y_pred)
 
     def score(self, X, y):
+        """Calculate the score of the prediction.
+
+        Parameters
+        ----------
+        X : ndarray, shape (n_samples, n_features)
+            Data to score on.
+        y : ndarray, shape (n_samples,)
+            target values.
+
+        Returns
+        ----------
+        score : float
+            Accuracy of the model computed for the (X, y) pairs.
+        """
         X, y = validate_data(self, X, y, reset=False)
         y_pred = self.predict(X)
         return float(np.mean(y_pred == y))
 
 
 class MonthlySplit(BaseCrossValidator):
-    def __init__(self, time_col='index'):
+    """CrossValidator based on monthly split.
+
+    Split data based on the given `time_col` (or default to index). Each split
+    corresponds to one month of data for the training and the next month of
+    data for the test.
+
+    Parameters
+    ----------
+    time_col : str, defaults to 'index'
+        Column of the input DataFrame that will be used to split the data. This
+        column should be of type datetime. If split is called with a DataFrame
+        for which this column is not a datetime, it will raise a ValueError.
+        To use the index as column just set `time_col` to `'index'`.
+    """
+
+    def __init__(self, time_col='index'):  # noqa: D107
         self.time_col = time_col
 
     def get_n_splits(self, X, y=None, groups=None):
